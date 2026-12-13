@@ -44,12 +44,24 @@
 
 | Command | Purpose |
 |---|---|
-| `pwd` | Print the current directory |
+| `pwd` | Print the current directory (logical path) |
+| `pwd -P` | Print the physical path (symlinks resolved) |
+| `ls` | List contents of the current directory |
+| `ls <dir1> <dir2>` | List contents of other directories |
 | `ls -la <dir>` | List contents, incl. hidden, long format |
-| `cd <path>` | Absolute path — from `/` |
-| `cd <relpath>` | Relative path — from current dir |
-| `cd ..` | Up one level |
-| `cd ~` | Go to home directory |
+| `ls -d <dir>` | Show the directory itself, not its contents |
+| `cd /abs/path` | Absolute path — starts from `/` |
+| `cd rel/path` | Relative path — starts from current dir |
+| `cd ..` / `cd ../..` | Up one / two levels |
+| `cd` / `cd ~` | Go to home directory |
+| `cd -` | Go back to the previous directory |
+| `cd ~user` | Go to another user's home directory |
+| `cd "dir name"` / `cd dir\ name` | Enter a directory whose name has spaces |
+| `tree -L <n> <dir>` | Show the directory tree to depth n |
+| `readlink -f <path>` | Show the final target of a path (resolves symlinks) |
+| `mkdir <dir>` | Create a directory |
+| `rmdir <dir>` | Remove an empty directory |
+| `touch <file>` | Create an empty file (or update its timestamp) |
 | `whereis <cmd>` | Binary, source and man page locations |
 | `ps aux \| grep <name>` | Find a running process and its launch args |
 

@@ -34,3 +34,21 @@ Minimal images (Alpine, distroless) drop it to reduce image size and attack surf
 
 **Q: What's the difference between `;` and `&&` when chaining commands?**
 `cmd1; cmd2` runs `cmd2` regardless of whether `cmd1` succeeded. `cmd1 && cmd2` runs `cmd2` only if `cmd1` exited successfully. Use `&&` when later steps depend on earlier ones (e.g. build && deploy), and `;` when each step is independent (e.g. collecting a health report).
+
+
+## Navigation & Paths
+
+**Q: What's the difference between an absolute and a relative path?**
+An absolute path starts with `/` and is resolved from the root, so it means the same thing from any directory. A relative path starts with anything else and is resolved from the current working directory, using `.` (here) and `..` (parent). Absolute paths are preferred in scripts and cron jobs because the working directory at run time isn't guaranteed.
+
+**Q: A nightly cron job runs `cd logs` followed by `rm -f *.log`. What can go wrong?**
+cron usually starts jobs in the user's home directory, so `logs` may not be where you expect. Worse, if the `cd` fails the script keeps going and `rm -f *.log` runs in whatever directory it is in, silently (`-f` hides errors). Fix it with an absolute path and a guard (`cd /var/app/logs || exit 1`), or skip `cd` entirely (`rm -f /var/app/logs/*.log`), and use `set -euo pipefail` in real scripts.
+
+**Q: Why are files like `~/.kube/config` and `~/.ssh` hidden? Does that make them secure?**
+The leading dot is a tidiness convention: tool settings are kept out of the default `ls` output so the home directory shows the user's own files. It provides no security — `ls -a` shows them. Protection comes from file permissions; a kubeconfig or private SSH key should be readable only by its owner (`chmod 600`), because it grants access to the cluster or servers.
+
+**Q: `cd /bin` followed by `pwd` prints `/bin`, but `pwd -P` prints `/usr/bin`. Why?**
+On modern distributions `/bin` is a symbolic link to `/usr/bin`. Plain `pwd` shows the logical path (the route you took), while `pwd -P` resolves symlinks and shows the physical location. `readlink -f` does the same for any path, which helps when configs or mounted files turn out to be links.
+
+**Q: Code works on a developer's Mac but fails in the Linux CI build with "file not found". What's a likely cause?**
+Case sensitivity. macOS and Windows filesystems are case-insensitive by default, while Linux is case-sensitive, so `import Config` finds `config` locally but not on Linux. A related trap: renaming a file only by case on Windows isn't detected by Git; use `git mv old New`. Consistent lowercase filenames avoid both problems.
